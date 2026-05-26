@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trình & Đấu Trường Xác Suất - Toán Lớp 6</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        .input-error {
+            background-color: #fed7d7 !important;
+            border-color: #e53e3e !important;
+            color: #9b2c2c !important;
+            animation: shake 0.4s;
+        }
+        .input-correct {
+            background-color: #c6f6d5 !important;
+            border-color: #38a169 !important;
+            color: #22543d !important;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-6px); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden { display: none !important; }
+        
+        .math-text { font-size: 1.15rem; }
+        
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: center;
+        }
+        .data-table th {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+            font-weight: 800;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div id="app-container" class="w-full max-w-4xl glass-panel overflow-hidden flex flex-col min-h-[700px]">
+        
+        <!-- MÀN HÌNH CHÀO MỪNG -->
+        <div id="screen-start" class="p-8 md:p-12 flex flex-col items-center justify-center text-center flex-grow">
+            <div class="text-7xl mb-6">🚀🎲</div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-blue-600 mb-4 drop-shadow-sm">Hành Trình Xác Suất</h1>
+            <p class="text-lg text-gray-600 mb-8 max-w-2xl leading-relaxed">
+                Chào mừng bạn đến với chuyến phiêu lưu Toán học! Lần này, bạn sẽ <b>tự nhập đáp án</b> thay vì chọn trắc nghiệm. Nếu sai, bạn hoàn toàn có thể thử lại cho đến khi tìm ra chân lý. Bạn có <b>20 phút</b>. Hãy tập trung nhé!
+            </p>
+            
+            <div class="w-full max-w-md">
+                <label for="player-name" class="block text-left text-sm font-bold text-gray-700 mb-2">Nhập tên của nhà khoa học tương lai:</label>
+                <input type="text" id="player-name" placeholder="Tên của bạn..." class="w-full px-5 py-4 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 text-lg mb-6 transition">
+                <button onclick="startGame()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold text-xl py-4 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition active:scale-95">
+                    Bắt đầu hành trình!
+                </button>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH CHƠI -->
+        <div id="screen-game" class="hidden flex-col h-full flex-grow">
+            <!-- Header -->
+            <div class="bg-blue-50 p-4 border-b border-blue-100 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white rounded-full p-2 text-2xl shadow-sm">🎓</div>
+                    <div>
+                        <div class="text-xs text-blue-800 font-bold uppercase tracking-wide">Học sinh / Chiến binh</div>
+                        <div id="display-name" class="font-bold text-lg text-gray-800">Tên</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-center">
+                        <div class="text-xs text-blue-800 font-bold uppercase tracking-wide">Tiến trình</div>
+                        <div class="font-black text-xl text-blue-600"><span id="current-question">1</span> / 11</div>
+                    </div>
+                    <div class="bg-white px-4 py-2 rounded-xl shadow-inner border border-blue-200 flex items-center gap-2">
+                        <span class="text-xl">⏱️</span>
+                        <span id="timer-display" class="font-mono font-bold text-2xl text-blue-700">20:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-6 md:p-8 flex-grow flex flex-col overflow-y-auto">
+                <div class="mb-6">
+                    <h2 id="question-category" class="text-lg font-bold text-blue-500 mb-2 uppercase tracking-wide">Chặng</h2>
+                    <div class="w-full bg-gray-200 h-2.5 rounded-full overflow-hidden mb-4">
+                        <div id="progress-bar" class="bg-gradient-to-r from-blue-400 to-indigo-500 h-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="question-text" class="math-text text-gray-800 leading-relaxed mb-6 font-medium">
+                    Nội dung câu hỏi...
+                </div>
+
+                <!-- Khu vực nhập đáp án -->
+                <div class="mb-8 bg-blue-50/50 p-6 rounded-2xl border border-blue-100">
+                    <label class="block text-gray-700 font-bold mb-3">Nhập đáp án của bạn:</label>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <input type="text" id="answer-input" placeholder="VD: 1/2, 0.5, 50%..." class="flex-grow px-5 py-4 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 text-xl font-bold transition">
+                        <button id="btn-submit" onclick="checkAnswer()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-md transition transform hover:-translate-y-1 active:scale-95 whitespace-nowrap">
+                            Kiểm tra 🚀
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-3 italic">Ghi chú: Nếu đáp án là phân số, hãy dùng dấu gạch chéo (Ví dụ: 3/4). Nhấn phím <b>Enter</b> để nộp bài.</p>
+                    
+                    <!-- Thông báo đúng/sai -->
+                    <div id="feedback-msg" class="hidden mt-4 font-bold text-lg fade-in"></div>
+                </div>
+
+                <!-- Gợi ý & Lời giải -->
+                <div class="mt-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <button id="btn-hint" onclick="showHint()" class="flex items-center gap-2 text-amber-600 hover:text-amber-800 font-bold px-4 py-2 rounded-lg hover:bg-amber-50 transition border border-amber-200">
+                            <span>💡</span> Xin gợi ý tư duy
+                        </button>
+                        <button id="btn-next" onclick="nextQuestion()" class="hidden bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-xl shadow-md transition transform hover:-translate-y-1">
+                            Tiếp tục ➡️
+                        </button>
+                    </div>
+
+                    <!-- Box Gợi ý -->
+                    <div id="hint-box" class="hidden fade-in bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg mb-4 shadow-sm">
+                        <div class="font-bold text-amber-800 mb-1 flex items-center gap-2"><span>🔍</span> Gợi ý cho bạn:</div>
+                        <div id="hint-text" class="text-amber-900">...</div>
+                    </div>
+
+                    <!-- Box Lời giải -->
+                    <div id="solution-box" class="hidden fade-in bg-emerald-50 border border-emerald-200 p-5 rounded-xl shadow-sm">
+                        <div class="font-bold text-emerald-800 text-lg mb-2 flex items-center gap-2"><span>✅</span> Phân tích chi tiết:</div>
+                        <div id="solution-text" class="text-emerald-900 leading-relaxed math-text">...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH KẾT THÚC -->
+        <div id="screen-end" class="hidden p-8 md:p-12 flex flex-col items-center justify-center text-center flex-grow">
+            <div class="text-7xl mb-6">🏆🎉</div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-blue-600 mb-4">Hoàn Thành Xuất Sắc!</h1>
+            <p id="end-message" class="text-xl text-gray-700 mb-8 max-w-2xl leading-relaxed">
+                Chúc mừng bạn đã chinh phục toàn bộ chặng đường từ việc hiểu khái niệm đến tự tính toán và nhập đáp án. Tinh thần "thử và sai" chính là bản chất của khoa học!
+            </p>
+            <div class="bg-blue-50 border border-blue-100 p-6 rounded-2xl w-full max-w-sm mb-8 shadow-sm">
+                <div class="text-blue-600 font-bold uppercase mb-1">Thời gian tiêu chuẩn: 20:00</div>
+                <div class="text-gray-500 font-bold uppercase mb-1 mt-3">Thời gian bạn dùng</div>
+                <div id="final-time" class="text-4xl font-mono font-black text-blue-800">00:00</div>
+            </div>
+            <button onclick="location.reload()" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold text-xl py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition active:scale-95">
+                Bắt đầu lại hành trình
+            </button>
+        </div>
+
+    </div>
+
+<script>
+    // Dữ liệu kết hợp: 5 trạm lý thuyết + 6 trạm bài tập
+    // Chuyển options và correctIndex thành mảng correctAnswers (chấp nhận nhiều định dạng)
+    const questionsData = [
+        // --- PHẦN 1: XÂY DỰNG KIẾN THỨC ---
+        {
+            category: "Giai đoạn 1: Xây dựng kiến thức (1/5)",
+            question: "Giả sử em cầm một đồng xu và tung nó <b>20 lần</b>. Sau khi ghi chép lại, em thấy có <b>12 lần</b> đồng xu hiện mặt Sấp (S).<br><br>Theo trực giác của em, tỉ số giữa <b>số lần xuất hiện mặt Sấp</b> và <b>tổng số lần tung</b> đồng xu là bao nhiêu?",
+            correctAnswers: ["12/20", "3/5", "0.6", "60%", "6/10"],
+            hint: "Hãy thiết lập một phân số: Tử số là 'số lần xuất hiện mặt Sấp', Mẫu số là 'tổng số lần tung'.",
+            solution: "Tỉ số này rất đơn giản. Ta lấy số lần mặt Sấp xuất hiện chia cho tổng số lần ta đã thực hiện việc tung đồng xu.<br><br>Tỉ số đó là: $$\\frac{12}{20}$$ (rút gọn là $\\frac{3}{5}$ hoặc $0.6$).<br>Phân số này cho ta biết mức độ thường xuyên xuất hiện của mặt Sấp trong lần thí nghiệm vừa rồi."
+        },
+        {
+            category: "Giai đoạn 1: Hình thành khái niệm (2/5)",
+            question: "Điền một <b>phép tính</b> (như cộng, trừ, nhân, chia) vào chỗ trống để được câu trả lời đúng:<br><br><b>Xác suất thực nghiệm</b> = (Số lần sự kiện A xảy ra) ... (Tổng số lần thực hiện thí nghiệm).",
+            correctAnswers: ["chia", "/", "chia cho", ":"],
+            hint: "Xác suất là một phần nhỏ so với tổng thể. Sự liên hệ này là một tỉ số.",
+            solution: "Chính xác! Ghi nhớ nhé: <br><br><b>Xác suất thực nghiệm</b> = $$\\frac{\\text{Số lần sự kiện xảy ra}}{\\text{Tổng số lần thực hiện thí nghiệm}}$$<br>Vậy phép tính ở đây là phép <b>chia</b>.<br><br>Khái niệm này gọi là 'thực nghiệm' vì ta phải thực sự làm thí nghiệm (hoặc thống kê thực tế) thì mới có số liệu để tính."
+        },
+        {
+            category: "Giai đoạn 1: Vận dụng công thức (3/5)",
+            question: "Bạn Nam gieo một con xúc xắc 6 mặt <b>40 lần</b>. Có <b>15 lần</b> Nam gieo được mặt 6 chấm.<br><br>Áp dụng công thức vừa học, xác suất thực nghiệm của sự kiện 'Gieo được mặt 6 chấm' là bao nhiêu? (Nhập dưới dạng phân số tối giản).",
+            correctAnswers: ["15/40", "3/8", "0.375", "37.5%"],
+            hint: "Xác định 2 yếu tố:<br>1. Tổng số lần thực hiện là bao nhiêu?<br>2. Sự kiện 'Gieo được mặt 6 chấm' xảy ra mấy lần? Sau đó viết thành phân số và rút gọn.",
+            solution: "Ta áp dụng đúng công thức vừa xây dựng:<br>- Tổng số lần gieo: 40<br>- Số lần sự kiện xảy ra (ra 6 chấm): 15<br><br>Xác suất thực nghiệm là: $$\\frac{15}{40} = \\frac{3}{8} = 0.375$$"
+        },
+        {
+            category: "Giai đoạn 1: Suy luận thực tế (4/5)",
+            question: "Một hộp kín chứa nhiều bút xanh và đỏ. Lan rút ngẫu nhiên 1 bút, ghi lại màu rồi trả vào hộp. Khảo sát <b>100 lần</b>, rút được <b>85 lần bút xanh</b> và <b>15 lần bút đỏ</b>. <br><br>Theo em, dự đoán bút màu nào có số lượng NHIỀU HƠN trong hộp?",
+            correctAnswers: ["xanh", "bút xanh", "màu xanh"],
+            hint: "Xác suất thực nghiệm của bút xanh là 85/100, bút đỏ là 15/100. Sự kiện nào xuất hiện nhiều hơn?",
+            solution: "Vì xác suất thực nghiệm của việc rút được bút <b>xanh</b> ($0.85$) cao hơn rất nhiều so với bút đỏ ($0.15$), ta có thể dự đoán một cách hợp lý rằng: <b>Số lượng bút xanh trong hộp nhiều hơn số bút đỏ rất nhiều.</b><br><br>Đây chính là ứng dụng tuyệt vời của xác suất thực nghiệm: Giúp ta <b>dự đoán</b> thực tế dựa trên dữ liệu thống kê!"
+        },
+        {
+            category: "Giai đoạn 1: Chốt kiến thức (5/5)",
+            question: "Cuối cùng, nếu ta tung đồng xu 1.000 lần, thì xác suất thực nghiệm của mặt Sấp sẽ ngày càng tiến gần đến $\\frac{1}{2}$.<br><br>Điền từ còn thiếu: Xác suất thực nghiệm giúp chúng ta <b>đo lường _______</b> xảy ra của một sự kiện.",
+            correctAnswers: ["khả năng", "cơ hội", "mức độ", "tỉ lệ"],
+            hint: "Từ này bắt đầu bằng chữ 'K', đi kèm với từ 'năng'.",
+            solution: "Hoàn toàn chính xác! Đó là <b>Khả năng</b>.<br><br><b>Tổng kết lý thuyết:</b><br>- Chúng ta không thể biết trước tương lai (lần gieo tiếp theo sẽ ra Sấp hay Ngửa).<br>- Nhưng thông qua việc lặp lại thí nghiệm nhiều lần, ta có thể dùng <b>Xác suất thực nghiệm</b> để <b>đo lường khả năng</b> xảy ra của sự kiện đó.<br><br>Bạn đã hiểu bản chất của Xác suất rồi đấy, giờ hãy bước vào phần Luyện tập!"
+        },
+        
+        // --- PHẦN 2: ĐẤU TRƯỜNG LUYỆN TẬP ---
+        {
+            category: "Giai đoạn 2: Luyện tập - Dạng 1 (1/6)",
+            question: "Bạn Lan tung một đồng xu <b>50 lần</b> và ghi nhận được mặt Ngửa xuất hiện <b>22 lần</b>.<br><br>Tính xác suất thực nghiệm của sự kiện 'Tung được mặt Ngửa'. (Vui lòng rút gọn phân số).",
+            correctAnswers: ["11/25", "22/50", "0.44", "44%"],
+            hint: "Công thức: $P = \\frac{\\text{Số lần mặt Ngửa xuất hiện}}{\\text{Tổng số lần tung}}$. Lấy 22 chia 50, sau đó chia cả tử và mẫu cho 2 để rút gọn.",
+            solution: "Ta có:<br>- Tổng số lần tung: $50$<br>- Số lần xuất hiện mặt Ngửa: $22$<br><br>Xác suất thực nghiệm là: $$P = \\frac{22}{50}$$<br>Rút gọn phân số (chia cả tử và mẫu cho 2): $$P = \\frac{11}{25}$$"
+        },
+        {
+            category: "Giai đoạn 2: Luyện tập - Dạng 2 (2/6)",
+            question: "Trong một đợt kiểm tra chất lượng, người ta lấy ngẫu nhiên <b>1000</b> bóng đèn để thử nghiệm thì phát hiện có <b>15</b> bóng đèn bị hỏng.<br><br>Hãy tính xác suất thực nghiệm của sự kiện <b>'Bóng đèn ĐẠT CHUẨN'</b> (không bị hỏng).",
+            correctAnswers: ["197/200", "985/1000", "0.985", "98.5%"],
+            hint: "Đề yêu cầu tính xác suất bóng <b>đạt chuẩn</b>. Trước tiên phải tính số bóng đạt chuẩn: 1000 - 15 = ?",
+            solution: "<b>Bước 1:</b> Tính số bóng đèn đạt chuẩn.<br>Số bóng đạt chuẩn = $1000 - 15 = 985$ (bóng).<br><br><b>Bước 2:</b> Tính xác suất thực nghiệm.<br>$$P = \\frac{985}{1000}$$<br>Rút gọn phân số (chia cả tử và mẫu cho 5): $$P = \\frac{197}{200}$$ (hoặc $0.985$)."
+        },
+        {
+            category: "Giai đoạn 2: Luyện tập - Dạng 3 (3/6)",
+            question: "Giáo viên ghi lại loại trái cây yêu thích của một nhóm học sinh và thu được bảng kiểm đếm sau:<br><br><table class='data-table'><tr><th>Loại trái cây</th><th>Táo</th><th>Cam</th><th>Xoài</th><th>Ổi</th></tr><tr><td><b>Số bạn chọn</b></td><td>15</td><td>12</td><td>8</td><td>5</td></tr></table><br>Nếu chọn ngẫu nhiên một bạn trong nhóm này, xác suất thực nghiệm để bạn đó thích ăn <b>Cam</b> là bao nhiêu?",
+            correctAnswers: ["3/10", "12/40", "0.3", "30%"],
+            hint: "Xác định 2 yếu tố:<br>1. Số bạn thích Cam (ở bảng).<br>2. <b>Tổng số bạn</b> tham gia khảo sát (cộng tất cả các số lại).",
+            solution: "<b>Bước 1:</b> Tính tổng số bạn tham gia khảo sát:<br>Tổng = $15 + 12 + 8 + 5 = 40$ (bạn).<br><br><b>Bước 2:</b> Số bạn thích Cam theo bảng là 12.<br><br><b>Bước 3:</b> Xác suất thực nghiệm chọn được bạn thích Cam là:<br>$$P = \\frac{12}{40} = \\frac{3}{10}$$ (hoặc $0.3$)."
+        },
+        {
+            category: "Giai đoạn 2: Luyện tập - Dạng 4 (4/6)",
+            question: "Bạn Minh gieo một con xúc xắc 6 mặt <b>60 lần</b> và ghi lại kết quả vào bảng sau:<br><br><table class='data-table'><tr><th>Số chấm</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td><b>Số lần</b></td><td>10</td><td>8</td><td>12</td><td>10</td><td>9</td><td>11</td></tr></table><br>Xác suất thực nghiệm của sự kiện 'Gieo được mặt có <b>số chấm lớn hơn 4</b>' là bao nhiêu?",
+            correctAnswers: ["1/3", "20/60", "2/6"],
+            hint: "Các mặt có số chấm 'lớn hơn 4' là mặt 5 và mặt 6. Hãy cộng tổng số lần xuất hiện của hai mặt này lại.",
+            solution: "Sự kiện 'Số chấm lớn hơn 4' bao gồm mặt 5 chấm và mặt 6 chấm.<br><br>- Số lần ra mặt 5: $9$ lần.<br>- Số lần ra mặt 6: $11$ lần.<br>Tổng số lần xảy ra sự kiện là: $9 + 11 = 20$ (lần).<br><br>Tổng số lần gieo là 60. Vậy xác suất thực nghiệm là:<br>$$P = \\frac{20}{60} = \\frac{1}{3}$$"
+        },
+        {
+            category: "Giai đoạn 2: Luyện tập - Dạng 5 (5/6)",
+            question: "Khảo sát món ăn sáng của 50 học sinh thu được kết quả: <b>Xôi (18 bạn)</b>, <b>Bánh mì (14 bạn)</b>, <b>Phở (12 bạn)</b>, <b>Bánh bao (6 bạn)</b>.<br><br>Tính xác suất thực nghiệm của sự kiện: 'Chọn ngẫu nhiên một bạn <b>KHÔNG</b> ăn Xôi'.",
+            correctAnswers: ["16/25", "32/50", "0.64", "64%"],
+            hint: "Tính số bạn KHÔNG ăn xôi bằng cách lấy Tổng số học sinh (50) trừ đi số bạn ăn Xôi (18). Rồi lập tỉ số.",
+            solution: "<b>Cách giải:</b><br>Số học sinh KHÔNG ăn xôi bằng tổng số học sinh trừ đi số học sinh ăn xôi:<br>Số bạn = $50 - 18 = 32$ (bạn).<br>*(Em cũng có thể cộng: $14 + 12 + 6 = 32$)*<br><br>Xác suất thực nghiệm chọn được bạn không ăn xôi là:<br>$$P = \\frac{32}{50}$$<br>Rút gọn phân số chia cho 2:<br>$$P = \\frac{16}{25}$$"
+        },
+        {
+            category: "Giai đoạn 2: Luyện tập - Dạng 6 (6/6)",
+            question: "Trong một hộp có các viên bi xanh và đỏ. Khảo sát <b>50 lần</b> rút, Bình rút được <b>40 lần bi xanh</b> và <b>10 lần bi đỏ</b>.<br><br>Giả sử hộp có <b>tổng cộng 20 viên bi</b>. Dựa vào xác suất thực nghiệm, em dự đoán trong hộp có khoảng <b>bao nhiêu</b> viên bi xanh?",
+            correctAnswers: ["16", "16 viên", "mười sáu"],
+            hint: "Đầu tiên tính xác suất rút được bi xanh (40/50). Sau đó nhân xác suất này với tổng số lượng bi thực tế (20 viên).",
+            solution: "<b>Bước 1:</b> Xác suất thực nghiệm lấy được bi xanh là:<br>$$P = \\frac{40}{50} = \\frac{4}{5}$$ (hay $80\\%$).<br><br><b>Bước 2:</b> Dựa vào xác suất này, ta dự đoán số lượng bi xanh trong hộp chiếm $\\frac{4}{5}$ tổng số bi.<br>Dự đoán số bi xanh thực tế = $\\frac{4}{5} \\times 20 = 16$ (viên).<br><br><i>Vậy dự đoán có khoảng 16 viên bi xanh trong hộp.</i>"
+        }
+    ];
+
+    // Variables
+    let currentQuestion = 0;
+    let playerName = "";
+    let timeRemaining = 20 * 60; // 20 minutes
+    let timerInterval;
+    let isAnswered = false;
+
+    // Elements
+    const screenStart = document.getElementById('screen-start');
+    const screenGame = document.getElementById('screen-game');
+    const screenEnd = document.getElementById('screen-end');
+    const playerNameInput = document.getElementById('player-name');
+    const displayName = document.getElementById('display-name');
+    const timerDisplay = document.getElementById('timer-display');
+    const currentQuestionDisplay = document.getElementById('current-question');
+    const progressBar = document.getElementById('progress-bar');
+    const questionCategory = document.getElementById('question-category');
+    const questionText = document.getElementById('question-text');
+    
+    // New Input Elements
+    const answerInput = document.getElementById('answer-input');
+    const btnSubmit = document.getElementById('btn-submit');
+    const feedbackMsg = document.getElementById('feedback-msg');
+
+    const hintBox = document.getElementById('hint-box');
+    const hintText = document.getElementById('hint-text');
+    const solutionBox = document.getElementById('solution-box');
+    const solutionText = document.getElementById('solution-text');
+    const btnNext = document.getElementById('btn-next');
+    const finalTimeDisplay = document.getElementById('final-time');
+
+    // Bắt sự kiện Enter cho input
+    document.addEventListener("DOMContentLoaded", () => {
+        answerInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkAnswer();
+            }
+        });
+    });
+
+    function startGame() {
+        const name = playerNameInput.value.trim();
+        if(!name) {
+            alert("Hãy nhập tên của bạn để hệ thống ghi nhận thành tích nhé!");
+            playerNameInput.focus();
+            return;
+        }
+        playerName = name;
+        displayName.innerText = playerName;
+        
+        screenStart.classList.add('hidden');
+        screenGame.classList.remove('hidden');
+        
+        loadQuestion();
+        startTimer();
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            if(timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                endGame(true); // timeout
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        // Dưới 3 phút cảnh báo đỏ
+        if(timeRemaining < 180) { 
+            timerDisplay.classList.remove('text-blue-700');
+            timerDisplay.classList.add('text-red-600', 'animate-pulse');
+        }
+    }
+
+    function loadQuestion() {
+        isAnswered = false;
+        const data = questionsData[currentQuestion];
+        
+        // Update UI info
+        currentQuestionDisplay.innerText = currentQuestion + 1;
+        progressBar.style.width = `${((currentQuestion) / questionsData.length) * 100}%`;
+        questionCategory.innerText = data.category;
+        questionText.innerHTML = data.question;
+        
+        // Reset Inputs & Helper boxes
+        answerInput.value = "";
+        answerInput.disabled = false;
+        answerInput.classList.remove('input-correct', 'input-error');
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove('hidden');
+        
+        feedbackMsg.classList.add('hidden');
+        feedbackMsg.innerText = "";
+
+        hintBox.classList.add('hidden');
+        solutionBox.classList.add('hidden');
+        btnNext.classList.add('hidden');
+
+        // Focus vào ô input
+        setTimeout(() => answerInput.focus(), 100);
+
+        // Render KaTeX math formulas
+        setTimeout(() => {
+            renderMathInElement(document.getElementById('screen-game'), {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+        }, 10);
+    }
+
+    function showHint() {
+        const data = questionsData[currentQuestion];
+        hintText.innerHTML = data.hint;
+        hintBox.classList.remove('hidden');
+    }
+
+    function checkAnswer() {
+        if(isAnswered) return;
+        
+        const data = questionsData[currentQuestion];
+        // Xử lý chuỗi nhập vào: Xóa khoảng trắng thừa, chuyển thành chữ thường
+        const rawVal = answerInput.value;
+        if(rawVal.trim() === "") {
+            showFeedback(false, "⚠️ Bạn chưa nhập đáp án kìa!");
+            return;
+        }
+
+        const inputVal = rawVal.trim().toLowerCase().replace(/\s+/g, '');
+        
+        let isCorrect = false;
+        for(let ans of data.correctAnswers) {
+            const cleanAns = ans.toLowerCase().replace(/\s+/g, '');
+            if(inputVal === cleanAns) {
+                isCorrect = true; 
+                break;
+            }
+        }
+
+        if(isCorrect) {
+            // Đúng
+            isAnswered = true;
+            
+            // Xử lý UI Input
+            answerInput.classList.remove('input-error');
+            answerInput.classList.add('input-correct');
+            answerInput.disabled = true;
+            btnSubmit.classList.add('hidden');
+
+            showFeedback(true, "🎉 Chính xác tuyệt đối!");
+            
+            // Cập nhật Progress bar
+            progressBar.style.width = `${((currentQuestion + 1) / questionsData.length) * 100}%`;
+
+            // Hiện lời giải và nút Tiếp tục
+            solutionText.innerHTML = data.solution;
+            solutionBox.classList.remove('hidden');
+            btnNext.classList.remove('hidden');
+            
+            // Render Math in solution
+            setTimeout(() => {
+                renderMathInElement(solutionBox, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ],
+                    throwOnError: false
+                });
+            }, 10);
+
+        } else {
+            // Sai - Cho phép thử lại
+            answerInput.classList.add('input-error');
+            showFeedback(false, "❌ Rất tiếc, chưa chính xác. Hãy tính toán lại và thử lại nhé!");
+            
+            // Xóa class rung sau khi animation kết thúc để có thể rung tiếp ở lần sai sau
+            setTimeout(() => {
+                answerInput.classList.remove('input-error');
+            }, 500);
+            
+            answerInput.focus();
+        }
+    }
+
+    function showFeedback(isCorrect, message) {
+        feedbackMsg.classList.remove('hidden', 'text-red-500', 'text-green-600');
+        if(isCorrect) {
+            feedbackMsg.classList.add('text-green-600');
+        } else {
+            feedbackMsg.classList.add('text-red-500');
+        }
+        feedbackMsg.innerHTML = message;
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if(currentQuestion < questionsData.length) {
+            loadQuestion();
+        } else {
+            endGame(false);
+        }
+    }
+
+    function endGame(isTimeout) {
+        clearInterval(timerInterval);
+        screenGame.classList.add('hidden');
+        screenEnd.classList.remove('hidden');
+        
+        const timeUsed = (20 * 60) - timeRemaining;
+        const m = Math.floor(timeUsed / 60);
+        const s = timeUsed % 60;
+        finalTimeDisplay.innerText = `${m.toString().padStart(2, '0')} phút ${s.toString().padStart(2, '0')} giây`;
+
+        const endMsg = document.getElementById('end-message');
+        if(isTimeout) {
+            endMsg.innerHTML = `Đã hết 20 phút rồi <b>${playerName}</b> ơi! Rất tiếc bạn chưa vượt qua hết các thử thách. Tuy nhiên, việc luyện tập là cả một quá trình. Cố gắng lên nhé!`;
+        } else {
+            endMsg.innerHTML = `Thật xuất sắc <b>${playerName}</b>! Bạn đã chinh phục toàn bộ 11 chặng đường từ lý thuyết đến thực hành các dạng bài tập phân tích dữ liệu bằng chính sự tự tin tính toán của mình!`;
+        }
+    }
+</script>
+
+</body>
+</html>
